@@ -1,4 +1,4 @@
-import { useState,useCallback } from 'react'
+import { useState,useCallback,useEffect,useRef } from 'react'
 import './App.css'
 
 function App() {
@@ -6,6 +6,8 @@ function App() {
   const [numberAllow,setNumberAllow]=useState(false)
   const [CharacterAllow,setCharacterAllow]=useState(false)
   const [Password,setPassword]=useState("")
+  // useRef def 
+  const PasswordRef = useRef(null)
 
   const PasswordGenerator = useCallback(()=>{
     let pass = ""
@@ -14,14 +16,24 @@ function App() {
     if(numberAllow) str += "0123456789"
     if(CharacterAllow) str += "!@#$%^&*_+=?/"
 
-    for(let i = 1;i<=Array.length;i++){
-      const char = Math.floor(Math.random(str *str.length + 1))
-      pass = str.charAt(char)
+    for(let i = 1;i<=length;i++){
+      let char = Math.floor(Math.random() * str.length);
+    pass += str.charAt(char);
     }
 
     setPassword(pass)
 
   },[length,numberAllow,CharacterAllow,setPassword])
+
+  const copyPasswordOnClipBoard = useCallback(()=>{
+    PasswordRef.current?.select()
+    PasswordRef.current?.setSelectionRange(8,100)
+    window.navigator.clipboard.writeText(Password)
+  },[Password])
+
+  useEffect(()=>{
+    PasswordGenerator()
+  },[length,numberAllow,CharacterAllow,PasswordGenerator])
 
   return (
     <>
@@ -37,9 +49,10 @@ function App() {
     className='outline-none w-full py-1 px-3 bg-white text-black'
     placeholder='Password'
     readOnly
+    ref={PasswordRef}
     />
 
-    <button className='outline-none bg-blue-700 text-white px-3 py-0.5 shrink-0'>Copy</button>
+    <button onClick={copyPasswordOnClipBoard} className='outline-none bg-blue-700 text-white px-3 py-0.5 shrink-0'>Copy</button>
 
     </div>
      
